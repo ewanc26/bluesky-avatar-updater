@@ -22,20 +22,14 @@ use std::fs;
 use tracing::{error, info, warn};
 use tracing_subscriber::{fmt, prelude::*, EnvFilter};
 
-// ─── Data Structures ─────────────────────────────────
-
 #[derive(Serialize, Deserialize, Debug)]
 struct HourEntry {
     avatar: String,
     banner: Option<String>,
 }
 
-// ─── Entry Point ─────────────────────────────────────
-
 #[tokio::main]
 async fn main() -> Result<()> {
-    // ── Setup ────────────────────────────────────────
-
     let base_dir = env::current_dir()?;
     let assets_dir = base_dir.join("assets");
     let json_path = assets_dir.join("cids.json");
@@ -45,7 +39,6 @@ async fn main() -> Result<()> {
         fs::create_dir_all(&log_dir)?;
     }
 
-    // ── Tracing ──────────────────────────────────────
     // File logs roll daily; stdout keeps a live view for terminal runs.
     let file_appender = tracing_appender::rolling::daily(&log_dir, "update.log");
     let (non_blocking, _guard) = tracing_appender::non_blocking(file_appender);
@@ -60,7 +53,6 @@ async fn main() -> Result<()> {
 
     info!("Script started.");
 
-    // ── Environment & Health ─────────────────────────
     // Self-install the cron entry so the binary only needs one manual launch.
     cron::setup_cron_job();
 
@@ -83,8 +75,6 @@ async fn main() -> Result<()> {
         error!("Endpoint {} is not responding.", endpoint);
         return Ok(());
     }
-
-    // ── CID Lookup ──────────────────────────────────
 
     let blob_dict: HashMap<String, HourEntry> = if json_path.exists() {
         let content = fs::read_to_string(&json_path)?;
@@ -116,8 +106,6 @@ async fn main() -> Result<()> {
         }
     }
 
-    // ── Auth ─────────────────────────────────────────
-
     let agent = BskyAgent::builder()
         .config(Config {
             endpoint: endpoint.clone(),
@@ -130,8 +118,6 @@ async fn main() -> Result<()> {
         .login(env_vars.handle.clone(), env_vars.password.clone())
         .await?;
     info!("Authentication successful.");
-
-    // ── Read Current Profile ─────────────────────────
 
     let me = agent
         .api
@@ -185,8 +171,6 @@ async fn main() -> Result<()> {
         }
     };
 
-    // ── Update Avatar ────────────────────────────────
-
     match bsky::get_blob_metadata(new_avatar_cid, &env_vars.did, &endpoint).await {
         Ok(blob) => {
             current_record_data.avatar = Some(BlobRef::Typed(TypedBlobRef::Blob(blob)));
@@ -200,7 +184,6 @@ async fn main() -> Result<()> {
         }
     }
 
-    // ── Update Banner ────────────────────────────────
     // Banner is optional per-hour; only attempt the swap when the env flag is
     // on AND the current hour maps to a banner CID.
 
@@ -219,8 +202,6 @@ async fn main() -> Result<()> {
             }
         }
     }
-
-    // ── Write Profile ────────────────────────────────
 
     agent
         .api
