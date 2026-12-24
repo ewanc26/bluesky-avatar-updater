@@ -25,8 +25,6 @@ pub fn setup_cron_job() {
         .to_str()
         .expect("Failed to convert path to string");
 
-    // ── Check for existing entry ─────────────────────
-
     let output = Command::new("crontab").arg("-l").output();
 
     let cron_list = match output {
@@ -39,7 +37,6 @@ pub fn setup_cron_job() {
         return;
     }
 
-    // ── Append to crontab ────────────────────────────
     // Pipe the full crontab (existing lines + new job) back through `crontab -`
     // which replaces the whole table.  This preserves any pre-existing jobs the
     // user may have.
