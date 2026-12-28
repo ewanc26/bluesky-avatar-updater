@@ -23,7 +23,7 @@ tracing-appender = "0.2.3"
 # .env file loading
 dotenvy = "0.15.7"
 # Bluesky AT Protocol SDK
-bsky-sdk = "0.2.0"
+bsky-sdk = "0.3.0"
 atrium-api = "0.26.0"
 # Date/time for hour selection
 chrono = "0.4.38"
